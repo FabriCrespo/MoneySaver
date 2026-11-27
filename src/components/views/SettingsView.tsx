@@ -17,7 +17,7 @@ export default function SettingsView() {
   const importJson = (f?: File) => f?.text().then(t => { try { const j = JSON.parse(t); if (j.transactions && j.goals) update(() => j); else alert('Archivo inválido'); } catch { alert('Archivo inválido'); } });
 
   return (
-    <div className="max-w-2xl">
+    <div className="w-full">
       <Section title="Ingresos">
         <div className="grid grid-cols-2 gap-3">
           <Field label="Salario bruto (Bs)"><NumInput value={st.grossSalary} onChange={grossSalary => set({ grossSalary })} /></Field>
@@ -42,7 +42,7 @@ export default function SettingsView() {
             <option value="none">Sin ahorro planificado</option>
           </Select>
         </Field>
-        <div className="mt-3 grid grid-cols-3 gap-3">
+        <div className="mt-3 grid grid-cols-1 gap-3">
           {st.strategy === 'percent' && <Field label="% del salario neto"><NumInput value={st.savingsPercent} onChange={savingsPercent => set({ savingsPercent })} /></Field>}
           <Field label="Alerta si aportes > % del neto"><NumInput value={st.maxContribRatio * 100} onChange={v => set({ maxContribRatio: v / 100 })} /></Field>
           <Field label="Mínimo mensual p/ variables (Bs)"><NumInput value={st.minVariable} onChange={minVariable => set({ minVariable })} /></Field>

@@ -3,7 +3,7 @@ import { Bar, BarChart, CartesianGrid, Legend, Line, LineChart, ResponsiveContai
 import { useStore } from '../../store/store';
 import { addMonths, goalSaved, goalTarget, monthOf, monthRange } from '../../lib/finance';
 import { money, monthShort, round2 } from '../../lib/format';
-import { Field, Input, Progress, Section, Select, cell, th } from '../ui/ui';
+import { Field, Input, Progress, Section, Select } from '../ui/ui';
 
 export default function Reports() {
   const { data, month } = useStore();
@@ -44,7 +44,7 @@ export default function Reports() {
   return (
     <div>
       <Section title="Filtros">
-        <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+        <div className="grid grid-cols-2 gap-3">
           <Field label="Desde"><Input type="month" value={from} onChange={e => setFrom(e.target.value)} /></Field>
           <Field label="Hasta"><Input type="month" value={to} onChange={e => setTo(e.target.value)} /></Field>
           <Field label="Categoría"><Select value={cat} onChange={e => setCat(e.target.value)}><option value="">Todas</option>{data.categories.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}</Select></Field>
@@ -64,19 +64,15 @@ export default function Reports() {
       </Section>
 
       <Section title="Gastos por categoría y cumplimiento del presupuesto">
-        <table className="w-full">
-          <thead><tr><th className={th}>Categoría</th><th className={`${th} text-right`}>Gastado</th><th className={`${th} text-right`}>Límite ({months.length} m)</th><th className={`${th} w-40`}>Cumplimiento</th></tr></thead>
-          <tbody>
-            {byCat.map(({ c, spent, limit }) => (
-              <tr key={c.id} className="border-t border-slate-100">
-                <td className={cell}>{c.name}</td><td className={`${cell} text-right tabular-nums`}>{money(spent)}</td>
-                <td className={`${cell} text-right tabular-nums text-slate-500`}>{limit ? money(limit) : '—'}</td>
-                <td className={cell}>{limit ? <Progress value={(spent / limit) * 100} /> : <span className="text-xs text-slate-400">sin límite</span>}</td>
-              </tr>
-            ))}
-            {!byCat.length && <tr><td colSpan={4} className="py-6 text-center text-sm text-slate-400">Sin gastos en el periodo.</td></tr>}
-          </tbody>
-        </table>
+        <ul className="divide-y divide-slate-100 overflow-hidden rounded-xl bg-white">
+          {byCat.map(({ c, spent, limit }) => (
+            <li key={c.id} className="px-4 py-3">
+              <div className="flex justify-between text-sm"><span>{c.name}</span><span className="tabular-nums">{money(spent)}{limit ? <span className="text-slate-400"> / {money(limit)}</span> : null}</span></div>
+              {limit > 0 && <div className="mt-1.5"><Progress value={(spent / limit) * 100} /></div>}
+            </li>
+          ))}
+          {!byCat.length && <li className="py-6 text-center text-sm text-slate-400">Sin gastos en el periodo.</li>}
+        </ul>
       </Section>
 
       <Section title="Progreso de metas">

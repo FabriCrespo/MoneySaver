@@ -1,91 +1,88 @@
 import { useStore } from '../../store/store';
-import { accountBalance, alerts, goalPlannedRemaining, goalSaved, goalTarget, monthOf, summarize, addMonths } from '../../lib/finance';
-import { money, pct, todayISO, uid, round2 } from '../../lib/format';
-import { Alert, Button, Progress, Section, Stat } from '../ui/ui';
+import { accountBalance, addMonths, alerts, goalPlannedRemaining, goalSaved, goalTarget, monthOf, projection, summarize } from '../../lib/finance';
+import { money, pct, round2, uid } from '../../lib/format';
+import { Alert, Progress } from '../ui/ui';
+
+const Row = ({ l, v, sub, tone }: { l: string; v: string; sub?: string; tone?: 'bad' | 'good' }) => (
+  <div className="flex items-baseline justify-between gap-3 border-b border-slate-100 py-2.5 last:border-0">
+    <div><div className="text-sm">{l}</div>{sub && <div className="text-xs text-slate-400">{sub}</div>}</div>
+    <div className={`text-base font-medium tabular-nums ${tone === 'bad' ? 'text-red-600' : tone === 'good' ? 'text-emerald-700' : ''}`}>{v}</div>
+  </div>
+);
 
 export default function Overview() {
-  const { data, month, update } = useStore();
+  const { data, month, update, today } = useStore();
   const s = summarize(month, data);
+  const p = projection(month, data, today);
   const prev = summarize(addMonths(month, -1), data);
   const al = alerts(month, data);
+  const isCur = month === monthOf(today);
   const saved = round2(data.goals.reduce((a, g) => a + goalSaved(g, data.transactions), 0));
-  const planned = round2(data.goals.filter(g => g.status !== 'done').reduce((a, g) => a + goalPlannedRemaining(g, month) - 0, 0));
+  const planned = round2(data.goals.filter(g => g.status !== 'done').reduce((a, g) => a + goalPlannedRemaining(g, month), 0));
   const cash = round2(data.accounts.reduce((a, x) => a + accountBalance(x.id, data), 0));
-  const free = round2(cash - saved);
   const delta = prev.expenses ? ((s.expenses - prev.expenses) / prev.expenses) * 100 : null;
-
-  const addSalary = () => update(d => ({
-    ...d, transactions: [...d.transactions, {
-      id: uid(), type: 'income', description: 'Salario neto', amount: s.salary,
-      date: month === monthOf(todayISO()) ? todayISO() : `${month}-01`, categoryId: 'c-salario', accountId: d.accounts[0].id,
-    }],
-  }));
-
-  // Distribución del ingreso esperado del mes
-  const base = Math.max(s.salary + s.extraIncome, 1);
-  const parts = [
-    { label: 'Gastos fijos', v: s.fixedExpected, c: 'bg-slate-800' },
-    { label: 'Aportes a metas (plan)', v: s.planned, c: 'bg-emerald-600' },
-    { label: 'Libre para variables', v: Math.max(0, s.leftoverAfterPlan), c: 'bg-slate-300' },
-  ];
   const top = [...data.goals].filter(g => g.status !== 'done').sort((a, b) => a.priority - b.priority).slice(0, 3);
 
+  const addSalary = () => update(d => ({ ...d, transactions: [...d.transactions, {
+    id: uid(), type: 'income', description: 'Salario neto', amount: s.salary, date: isCur ? today : `${month}-01`, categoryId: 'c-salario', accountId: d.accounts[0].id }] }));
+
+  const base = Math.max(p.income, 1);
+  const parts = [
+    { l: 'Fijos', v: p.fixed, c: 'bg-slate-800' }, { l: 'Aportes', v: p.planned, c: 'bg-emerald-600' },
+    { l: 'Variables', v: Math.max(0, p.variableBudget), c: 'bg-slate-300' },
+  ];
+  const onTrack = p.gap >= 0;
+
   return (
-    <div>
-      {al.length > 0 && <div className="mb-6 space-y-2">{al.map((a, i) => <Alert key={i} level={a.level}>{a.text}</Alert>)}</div>}
+    <div className="space-y-5">
+      {al.length > 0 && <div className="space-y-2">{al.map((a, i) => <Alert key={i} level={a.level}>{a.text}</Alert>)}</div>}
 
-      <div className="grid grid-cols-2 gap-6 md:grid-cols-4">
-        <Stat label="Saldo del mes" value={money(s.balance)} tone={s.balance < 0 ? 'bad' : undefined} sub="ingresos − gastos − aportes" />
-        <Stat label="Ingresos recibidos" value={money(s.incomeReceived)} sub={s.salaryReceived ? 'salario registrado' : <button className="underline" onClick={addSalary}>Registrar salario {money(s.salary)}</button>} />
-        <Stat label="Gastos acumulados" value={money(s.expenses)} sub={`Fijos ${money(s.fixedActual)} · Variables ${money(s.variableActual)}`} />
-        <Stat label="Presupuesto consumido" value={pct(s.consumedPct)} sub={delta === null ? 'sin mes anterior' : `${delta >= 0 ? '+' : ''}${pct(delta)} gastos vs. mes anterior`} tone={s.consumedPct > 100 ? 'bad' : undefined} />
-      </div>
-      <div className="mt-2 max-w-md"><Progress value={s.consumedPct} /></div>
+      {isCur && (
+        <section className="rounded-2xl bg-slate-900 p-5 text-white">
+          <div className="text-xs text-slate-400">Puedes gastar hoy</div>
+          <div className={`mt-1 text-4xl font-semibold tabular-nums ${p.leftToday < 0 ? 'text-red-400' : ''}`}>{money(Math.max(p.leftToday, 0))}</div>
+          <div className="mt-1 text-xs text-slate-400">
+            Hoy llevas {money(p.spentToday)} de {money(Math.max(p.allowanceToday, 0))} · {p.daysLeft} días restantes
+          </div>
+        </section>
+      )}
 
-      <div className="mt-8 grid grid-cols-2 gap-6 md:grid-cols-4">
-        <Stat label="Ahorrado realmente" value={money(saved)} sub="aportes − retiros registrados" tone="good" />
-        <Stat label="Planificado (aún no ahorrado)" value={money(planned)} sub="aportes futuros del plan" />
-        <Stat label="Dinero en cuentas" value={money(cash)} />
-        <Stat label="Realmente disponible" value={money(free)} sub="cuentas − ahorro asignado a metas" tone={free < 0 ? 'bad' : undefined} />
-      </div>
-
-      <Section title="Distribución del salario esperado">
-        <div className="flex h-3 w-full overflow-hidden rounded-full bg-slate-100">
-          {parts.map(p => <div key={p.label} className={p.c} style={{ width: `${(p.v / base) * 100}%` }} title={p.label} />)}
+      <section className="rounded-2xl bg-white p-5">
+        <div className="text-xs text-slate-500">Ahorro proyectado a fin de mes</div>
+        <div className={`mt-1 text-3xl font-semibold tabular-nums ${p.projectedSavings < 0 ? 'text-red-600' : ''}`}>{money(p.projectedSavings)}</div>
+        <div className={`mt-1 text-sm ${onTrack ? 'text-emerald-700' : 'text-red-600'}`}>
+          {onTrack ? `${money(p.gap)} sobre tu meta de aportes (${money(p.planned)})` : `${money(-p.gap)} por debajo de tu meta de aportes (${money(p.planned)})`}
         </div>
-        <div className="mt-3 grid gap-2 text-sm sm:grid-cols-3">
-          {parts.map(p => (
-            <div key={p.label} className="flex items-center gap-2">
-              <span className={`h-2.5 w-2.5 rounded-full ${p.c}`} />
-              <span className="text-slate-600">{p.label}</span>
-              <span className="ml-auto tabular-nums">{money(p.v)}</span>
-            </div>
-          ))}
-        </div>
-        <p className="mt-3 text-xs text-slate-500">
-          Salario neto {money(s.salary)} − fijos {money(s.fixedExpected)} = {money(s.availableAfterFixed)} disponibles tras fijos
-          (transporte: {s.workdays} días × {money(data.settings.transportPerDay)}). Ese dinero aún debe cubrir comida, salidas, ahorro y otros variables.
-        </p>
-        <p className="mt-1 text-xs text-slate-500">Proyección de saldo al cierre del mes: <b className="tabular-nums">{money(s.projectedEnd)}</b></p>
-      </Section>
+        <p className="mt-2 text-xs text-slate-400">Al ritmo actual de {money(p.avgDaily)}/día en gastos variables (día {p.t} de {p.N}) llegarías a {money(p.projectedVariable)} de gasto variable. Cada gasto que registras ajusta esta proyección.</p>
+        <div className="mt-4 flex h-2.5 overflow-hidden rounded-full bg-slate-100">{parts.map(x => <div key={x.l} className={x.c} style={{ width: `${(x.v / base) * 100}%` }} />)}</div>
+        <div className="mt-2 flex justify-between text-xs text-slate-500">{parts.map(x => <span key={x.l}><i className={`mr-1 inline-block h-2 w-2 rounded-full ${x.c}`} />{x.l} {money(x.v)}</span>)}</div>
+      </section>
 
-      <Section title="Metas prioritarias">
-        <div className="space-y-4">
-          {top.map(g => {
-            const sv = goalSaved(g, data.transactions); const t = goalTarget(g);
-            return (
-              <div key={g.id}>
-                <div className="flex items-baseline justify-between text-sm">
-                  <span>{g.icon} {g.name}</span>
-                  <span className="tabular-nums text-slate-500">{money(sv)} / {t ? money(t) : 'sin monto'}</span>
-                </div>
-                <div className="mt-1.5"><Progress value={t ? (sv / t) * 100 : 0} tone="plain" /></div>
-              </div>
-            );
-          })}
-        </div>
-      </Section>
-      {!s.salaryReceived && <div className="mt-6"><Button variant="ghost" onClick={addSalary}>Registrar salario neto del mes</Button></div>}
+      <section className="rounded-2xl bg-white px-5 py-2">
+        <Row l="Saldo del mes" v={money(s.balance)} sub="ingresos − gastos − aportes" tone={s.balance < 0 ? 'bad' : undefined} />
+        <Row l="Ingresos recibidos" v={money(s.incomeReceived)} sub={s.salaryReceived ? undefined : `Falta registrar salario ${money(s.salary)}`} />
+        <Row l="Gastos acumulados" v={money(s.expenses)} sub={`Fijos ${money(s.fixedActual)} · Variables ${money(s.variableActual)}`} />
+        <Row l="Presupuesto consumido" v={pct(s.consumedPct)} sub={delta === null ? undefined : `${delta >= 0 ? '+' : ''}${pct(delta)} gasto vs. mes anterior`} tone={s.consumedPct > 100 ? 'bad' : undefined} />
+        {!s.salaryReceived && <button onClick={addSalary} className="my-3 w-full rounded-lg border border-slate-300 py-2.5 text-sm">Registrar salario neto {money(s.salary)}</button>}
+      </section>
+
+      <section className="rounded-2xl bg-white px-5 py-2">
+        <Row l="Ahorrado realmente" v={money(saved)} tone="good" sub="aportes − retiros registrados" />
+        <Row l="Planificado (aún no ahorrado)" v={money(planned)} />
+        <Row l="Dinero en cuentas" v={money(cash)} />
+        <Row l="Realmente disponible" v={money(round2(cash - saved))} sub="cuentas − ahorro asignado a metas" tone={cash - saved < 0 ? 'bad' : undefined} />
+      </section>
+
+      <section className="space-y-4 rounded-2xl bg-white p-5">
+        <div className="text-xs text-slate-500">Metas prioritarias</div>
+        {top.map(g => { const sv = goalSaved(g, data.transactions); const t = goalTarget(g); return (
+          <div key={g.id}>
+            <div className="flex justify-between text-sm"><span>{g.icon} {g.name}</span><span className="tabular-nums text-slate-500">{t ? pct((sv / t) * 100) : '—'}</span></div>
+            <div className="mt-1.5"><Progress value={t ? (sv / t) * 100 : 0} tone="plain" /></div>
+            <div className="mt-1 text-xs text-slate-400">{money(sv)} / {t ? money(t) : 'sin monto'}</div>
+          </div>
+        ); })}
+      </section>
     </div>
   );
 }

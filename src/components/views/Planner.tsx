@@ -29,7 +29,7 @@ export default function Planner() {
   return (
     <div>
       <Section title={`Vista mensual · ${monthLabel(month)}`}>
-        <table className="w-full max-w-xl">
+        <table className="w-full ">
           <tbody>
             {rowsMonth.map(([l, v, n]) => (
               <tr key={l} className="border-t border-slate-100"><td className={cell}>{l}{n && <div className="text-xs text-slate-400">{n}</div>}</td><td className={`${cell} text-right tabular-nums`}>{money(v)}</td></tr>
@@ -41,36 +41,27 @@ export default function Planner() {
       </Section>
 
       <Section title="Próximos meses (proyección)">
-        <div className="overflow-x-auto">
-          <table className="w-full">
-            <thead><tr><th className={th}>Mes</th><th className={`${th} text-right`}>Días lab.</th><th className={`${th} text-right`}>Transporte</th><th className={`${th} text-right`}>Fijos</th><th className={`${th} text-right`}>Aportes plan</th><th className={`${th} text-right`}>Libre p/ variables</th></tr></thead>
-            <tbody>
-              {future.map(m => {
-                const planned = plannedContribution(m, data); const fixed = fixedExpected(m, data);
-                const free = round2(netSalary(st) - fixed - planned);
-                return (
-                  <tr key={m} className="border-t border-slate-100">
-                    <td className={`${cell} capitalize`}>{monthLabel(m)}</td>
-                    <td className={`${cell} text-right tabular-nums`}>{workdaysInMonth(m, st.holidays)}</td>
-                    <td className={`${cell} text-right tabular-nums`}>{money(transportExpected(m, st))}</td>
-                    <td className={`${cell} text-right tabular-nums`}>{money(fixed)}</td>
-                    <td className={`${cell} text-right tabular-nums`}>{money(planned)}</td>
-                    <td className={`${cell} text-right tabular-nums ${free < st.minVariable ? 'text-amber-700' : ''} ${free < 0 ? '!text-red-600' : ''}`}>{money(free)}</td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
+        <ul className="divide-y divide-slate-100 overflow-hidden rounded-xl bg-white">
+          {future.map(m => {
+            const planned = plannedContribution(m, data); const fixed = fixedExpected(m, data);
+            const free = round2(netSalary(st) - fixed - planned);
+            return (
+              <li key={m} className="px-4 py-3">
+                <div className="flex justify-between"><span className="capitalize">{monthLabel(m)}</span><span className={`font-medium tabular-nums ${free < 0 ? "text-red-600" : free < st.minVariable ? "text-amber-700" : ""}`}>{money(free)}</span></div>
+                <div className="mt-0.5 text-xs text-slate-400">Libre p/ variables · fijos {money(fixed)} (transp. {workdaysInMonth(m, st.holidays)} d = {money(transportExpected(m, st))}) · aportes {money(planned)}</div>
+              </li>
+            );
+          })}
+        </ul>
       </Section>
 
       <Section title="Simulador de escenarios">
         <Alert level="info">Los USD de trabajo remoto son una <b>meta proyectada</b>, no un ingreso confirmado. No afectan tu presupuesto real hasta que registres el ingreso.</Alert>
-        <div className="mt-4 grid max-w-md grid-cols-2 gap-3">
+        <div className="mt-4 grid grid-cols-2 gap-3">
           <Field label="Ingreso remoto objetivo (USD/mes)"><NumInput value={st.remoteUsd} onChange={remoteUsd => setSt({ remoteUsd })} /></Field>
           <Field label="Tipo de cambio (Bs por USD)"><NumInput value={st.usdRate} onChange={usdRate => setSt({ usdRate })} /></Field>
         </div>
-        <table className="mt-4 w-full max-w-xl">
+        <table className="mt-4 w-full ">
           <thead><tr><th className={th} /><th className={`${th} text-right`}>Escenario actual</th><th className={`${th} text-right`}>Con trabajo remoto</th></tr></thead>
           <tbody>
             {([

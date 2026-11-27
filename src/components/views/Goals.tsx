@@ -40,7 +40,7 @@ function GoalCard({ g }: { g: Goal }) {
         <Button variant="ghost" onClick={() => setOpen(!open)}>{open ? 'Cerrar' : 'Editar'}</Button>
       </div>
 
-      <div className="mt-4 grid grid-cols-2 gap-4 md:grid-cols-4">
+      <div className="mt-4 grid grid-cols-2 gap-4">
         <Stat label="Objetivo" value={target ? money(target) : 'Por definir'} />
         <Stat label="Ahorrado real" value={money(saved)} tone="good" />
         <Stat label="Falta" value={target ? money(rec.remaining) : '—'} />
@@ -64,14 +64,14 @@ function GoalCard({ g }: { g: Goal }) {
 
       {open && (
         <div className="mt-5 space-y-5 rounded-md bg-slate-50 p-4">
-          <div className="grid grid-cols-2 gap-3 md:grid-cols-5">
+          <div className="grid grid-cols-2 gap-3">
             <Field label="Nombre" className="col-span-2"><Input value={g.name} onChange={e => patch({ name: e.target.value })} /></Field>
             <Field label="Icono"><Input value={g.icon} onChange={e => patch({ icon: e.target.value })} /></Field>
             <Field label="Prioridad"><NumInput value={g.priority} onChange={priority => patch({ priority })} step="1" /></Field>
             <Field label="Estado"><Select value={g.status} onChange={e => patch({ status: e.target.value as GoalStatus })}>{Object.entries(STATUS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</Select></Field>
             <Field label="Fecha límite"><Input type="date" value={g.deadline ?? ''} onChange={e => patch({ deadline: e.target.value || undefined })} /></Field>
             {!g.lines.length && <Field label="Monto objetivo (Bs)"><NumInput value={g.target ?? 0} onChange={target => patch({ target: target || null })} /></Field>}
-            <Field label="Notas" className="col-span-2 md:col-span-3"><Input value={g.notes ?? ''} onChange={e => patch({ notes: e.target.value })} /></Field>
+            <Field label="Notas" className="col-span-2"><Input value={g.notes ?? ''} onChange={e => patch({ notes: e.target.value })} /></Field>
           </div>
 
           <div>

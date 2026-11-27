@@ -2,7 +2,7 @@ import type { ReactNode, InputHTMLAttributes, SelectHTMLAttributes, ButtonHTMLAt
 import { addMonths } from '../../lib/finance';
 import { monthLabel } from '../../lib/format';
 
-export const inputCls = 'w-full rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-sm focus:border-slate-900 focus:outline-none';
+export const inputCls = 'w-full rounded-md border border-slate-300 bg-white px-3 py-2.5 text-base focus:border-slate-900 focus:outline-none';
 
 export function Field({ label, children, className = '' }: { label: string; children: ReactNode; className?: string }) {
   return <label className={`block text-xs text-slate-500 ${className}`}><span className="mb-1 block">{label}</span>{children}</label>;
@@ -13,7 +13,7 @@ export const Select = (p: SelectHTMLAttributes<HTMLSelectElement>) => <select {.
 export function Button({ variant = 'primary', className = '', ...p }: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: 'primary' | 'ghost' | 'danger' }) {
   const v = variant === 'primary' ? 'bg-slate-900 text-white hover:bg-slate-700'
     : variant === 'danger' ? 'text-red-600 hover:bg-red-50' : 'text-slate-600 hover:bg-slate-100 border border-slate-200';
-  return <button {...p} className={`rounded-md px-3 py-1.5 text-sm transition ${v} ${className}`} />;
+  return <button {...p} className={`rounded-lg px-4 py-2.5 text-sm transition ${v} ${className}`} />;
 }
 
 export function Section({ title, action, children }: { title: string; action?: ReactNode; children: ReactNode }) {

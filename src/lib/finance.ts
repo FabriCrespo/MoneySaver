@@ -140,3 +140,28 @@ export function alerts(month: string, d: AppData): { level: 'warn' | 'bad'; text
   }
   return out;
 }
+
+// ---------- Proyección diaria / fin de mes ----------
+/**
+ * Ritmo de gasto variable y ahorro proyectado al cierre del mes.
+ * today = fecha ISO de hoy; si el mes es pasado se toma completo, si es futuro, día 0.
+ */
+export function projection(month: string, d: AppData, today: string) {
+  const s = summarize(month, d);
+  const [y, m] = month.split('-').map(Number);
+  const N = new Date(y, m, 0).getDate();
+  const cur = monthOf(today);
+  const t = month < cur ? N : month > cur ? 0 : Number(today.slice(8, 10));
+  const income = round2(Math.max(s.salaryReceived, s.salary) + s.extraIncome);
+  const fixed = round2(Math.max(s.fixedExpected, s.fixedActual));
+  const variableBudget = round2(income - fixed - s.planned); // lo que puedes gastar en variables y aún cumplir el plan
+  const spentToday = month === cur
+    ? round2(d.transactions.filter(x => x.type === 'expense' && x.date === today && d.categories.find(c => c.id === x.categoryId)?.kind !== 'fixed').reduce((a, x) => a + x.amount, 0)) : 0;
+  const avgDaily = t > 0 ? s.variableActual / t : 0;
+  const projectedVariable = round2(s.variableActual + avgDaily * (N - t));
+  const projectedSavings = round2(income - fixed - projectedVariable); // todo lo que no se gasta
+  const daysLeft = month === cur ? N - t + 1 : 0; // incluye hoy
+  const allowanceToday = daysLeft > 0 ? round2((variableBudget - (s.variableActual - spentToday)) / daysLeft) : 0;
+  return { N, t, income, fixed, variableBudget, avgDaily: round2(avgDaily), projectedVariable, projectedSavings,
+    planned: s.planned, gap: round2(projectedSavings - s.planned), spentToday, allowanceToday, leftToday: round2(allowanceToday - spentToday), daysLeft, variableSpent: s.variableActual };
+}
