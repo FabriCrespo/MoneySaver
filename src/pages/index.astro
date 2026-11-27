@@ -1,105 +1,15 @@
 ---
 import '../styles/global.css';
+import App from '../components/App';
 ---
 <!doctype html>
 <html lang="es">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>MoneySaver</title>
   </head>
-  <body class="bg-slate-50 text-slate-800 min-h-screen">
-    <main class="max-w-5xl mx-auto p-4 space-y-4">
-      <h1 class="text-2xl font-bold">💰 MoneySaver</h1>
-
-      <section class="grid grid-cols-2 md:grid-cols-4 gap-3">
-        <label class="block text-sm">Mes
-          <input id="month" type="month" class="w-full mt-1 rounded border border-slate-300 p-2 bg-white" />
-        </label>
-        <label class="block text-sm">Ingreso / presupuesto mensual
-          <input id="budget" type="number" min="0" class="w-full mt-1 rounded border border-slate-300 p-2 bg-white" />
-        </label>
-        <label class="block text-sm">Gasto diario base
-          <input id="base" type="number" min="0" class="w-full mt-1 rounded border border-slate-300 p-2 bg-white" />
-        </label>
-        <div class="flex items-end">
-          <button id="fill" class="w-full rounded bg-emerald-600 hover:bg-emerald-700 text-white p-2">Rellenar proyección con base</button>
-        </div>
-      </section>
-
-      <section id="summary" class="grid grid-cols-2 md:grid-cols-4 gap-3 text-sm"></section>
-
-      <div class="overflow-x-auto rounded-lg border border-slate-200 bg-white">
-        <table class="w-full text-sm">
-          <thead class="bg-slate-100 text-left sticky top-0">
-            <tr>
-              <th class="p-2">Fecha</th>
-              <th class="p-2">Concepto</th>
-              <th class="p-2 text-right">Proyectado</th>
-              <th class="p-2 text-right">Real</th>
-              <th class="p-2 text-right">Diferencia</th>
-              <th class="p-2 text-right">Saldo proyectado</th>
-              <th class="p-2 text-right">Saldo real</th>
-            </tr>
-          </thead>
-          <tbody id="rows"></tbody>
-        </table>
-      </div>
-    </main>
-
-    <script>
-      type Day = { note: string; proj: number; real: number | null };
-      const $ = (id: string) => document.getElementById(id) as HTMLInputElement;
-      const KEY = 'moneysaver:v1';
-      const fmt = (n: number) => n.toLocaleString('es', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
-
-      const state = JSON.parse(localStorage.getItem(KEY) || 'null') ?? {
-        month: new Date().toISOString().slice(0, 7), budget: 0, base: 0, days: {} as Record<string, Day>,
-      };
-      const save = () => localStorage.setItem(KEY, JSON.stringify(state));
-      const dim = () => { const [y, m] = state.month.split('-').map(Number); return new Date(y, m, 0).getDate(); };
-      const day = (k: string): Day => (state.days[state.month + '-' + k] ??= { note: '', proj: 0, real: null });
-
-      function render() {
-        const n = dim(); const rows = $('rows'); rows.innerHTML = '';
-        let sp = state.budget, sr = state.budget, tp = 0, tr = 0;
-        for (let d = 1; d <= n; d++) {
-          const k = String(d).padStart(2, '0'); const x = day(k);
-          const date = new Date(state.month + '-' + k + 'T00:00');
-          const wk = date.toLocaleDateString('es', { weekday: 'short' });
-          sp -= x.proj; tp += x.proj;
-          if (x.real !== null) { sr -= x.real; tr += x.real; }
-          const diff = x.real === null ? null : x.proj - x.real;
-          const tr_ = document.createElement('tr');
-          tr_.className = 'border-t border-slate-100 ' + (date.getDay() % 6 === 0 ? 'bg-slate-50' : '');
-          tr_.innerHTML = `
-            <td class="p-2 whitespace-nowrap">${wk} ${k}</td>
-            <td class="p-1"><input data-k="${k}" data-f="note" value="${x.note.replace(/"/g, '&quot;')}" class="w-full p-1 rounded border border-transparent hover:border-slate-300" /></td>
-            <td class="p-1"><input data-k="${k}" data-f="proj" type="number" value="${x.proj || ''}" class="w-24 p-1 text-right rounded border border-transparent hover:border-slate-300" /></td>
-            <td class="p-1"><input data-k="${k}" data-f="real" type="number" value="${x.real ?? ''}" class="w-24 p-1 text-right rounded border border-transparent hover:border-slate-300" /></td>
-            <td class="p-2 text-right ${diff === null ? '' : diff >= 0 ? 'text-emerald-600' : 'text-red-600'}">${diff === null ? '' : fmt(diff)}</td>
-            <td class="p-2 text-right ${sp < 0 ? 'text-red-600' : ''}">${fmt(sp)}</td>
-            <td class="p-2 text-right ${sr < 0 ? 'text-red-600' : ''}">${x.real === null ? '' : fmt(sr)}</td>`;
-          rows.appendChild(tr_);
-        }
-        $('summary').innerHTML = [
-          ['Presupuesto', fmt(state.budget)], ['Proyectado', fmt(tp)], ['Gastado real', fmt(tr)], ['Saldo final proyectado', fmt(state.budget - tp)],
-        ].map(([a, b]) => `<div class="rounded-lg bg-white border border-slate-200 p-3"><div class="text-slate-500">${a}</div><div class="text-lg font-semibold">${b}</div></div>`).join('');
-      }
-
-      $('month').value = state.month; $('budget').value = state.budget || ''; $('base').value = state.base || '';
-      $('month').addEventListener('change', e => { state.month = (e.target as HTMLInputElement).value || state.month; save(); render(); });
-      $('budget').addEventListener('input', e => { state.budget = +(e.target as HTMLInputElement).value || 0; save(); render(); });
-      $('base').addEventListener('input', e => { state.base = +(e.target as HTMLInputElement).value || 0; save(); });
-      $('fill').addEventListener('click', () => { for (let d = 1; d <= dim(); d++) day(String(d).padStart(2, '0')).proj = state.base; save(); render(); });
-      $('rows').addEventListener('change', e => {
-        const t = e.target as HTMLInputElement; const x = day(t.dataset.k!); const f = t.dataset.f!;
-        if (f === 'note') x.note = t.value;
-        else if (f === 'proj') x.proj = +t.value || 0;
-        else x.real = t.value === '' ? null : +t.value;
-        save(); render();
-      });
-      render();
-    </script>
+  <body class="min-h-screen bg-slate-50 text-slate-900 antialiased">
+    <App client:only="react" />
   </body>
 </html>
