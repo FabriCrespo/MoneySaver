@@ -6,11 +6,11 @@
     "dev": "astro dev --host",
     "build": "astro build",
     "preview": "astro preview --host",
-    "start": "node dist/server/entry.mjs"
+    "start": "astro preview --host"
   },
   "dependencies": {
-    "@astrojs/node": "^11.1.14",
     "@astrojs/react": "^7.1.9",
+    "@astrojs/vercel": "^11.0.22",
     "@tailwindcss/vite": "^4.3.5",
     "astro": "^7.4.13",
     "react": "^19.3.1",
