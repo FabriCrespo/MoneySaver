@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Bar, BarChart, CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+import { Area, AreaChart, Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { useStore } from '../../store/store';
 import { addMonths, goalSaved, goalTarget, monthOf, monthRange } from '../../lib/finance';
 import { money, monthShort, round2 } from '../../lib/format';
@@ -40,6 +40,8 @@ export default function Reports() {
 
   const tot = series.reduce((a, r) => ({ i: a.i + r.Ingresos, g: a.g + r.Gastos, s: a.s + r.Ahorro }), { i: 0, g: 0, s: 0 });
   const axis = { fontSize: 11, fill: '#64748b' };
+  const compact = (v: number) => Math.abs(v) >= 1000 ? `${Math.round(v / 100) / 10}k` : String(v);
+  const tip = { contentStyle: { borderRadius: 12, border: '1px solid #e2e8f0', boxShadow: '0 8px 24px rgb(15 23 42 / .08)', fontSize: 12 }, cursor: { fill: 'rgb(148 163 184 / .12)' } };
 
   return (
     <div>
@@ -56,8 +58,8 @@ export default function Reports() {
       <Section title="Ingresos, gastos y ahorro por mes">
         <div className="h-64">
           <ResponsiveContainer>
-            <BarChart data={series}><CartesianGrid stroke="#e2e8f0" vertical={false} /><XAxis dataKey="m" tick={axis} /><YAxis tick={axis} width={50} /><Tooltip formatter={(v) => money(Number(v))} /><Legend />
-              <Bar dataKey="Ingresos" fill="#0f172a" radius={[2, 2, 0, 0]} /><Bar dataKey="Gastos" fill="#94a3b8" radius={[2, 2, 0, 0]} /><Bar dataKey="Ahorro" fill="#059669" radius={[2, 2, 0, 0]} />
+            <BarChart data={series} barGap={2} margin={{ left: -8, right: 4 }}><CartesianGrid stroke="#e2e8f0" strokeDasharray="3 3" vertical={false} /><XAxis dataKey="m" tick={axis} axisLine={false} tickLine={false} /><YAxis tick={axis} width={44} tickFormatter={compact} axisLine={false} tickLine={false} /><Tooltip {...tip} formatter={(v) => money(Number(v))} /><Legend iconType="circle" iconSize={8} wrapperStyle={{ fontSize: 12 }} />
+              <Bar dataKey="Ingresos" fill="#257de0" radius={[4, 4, 0, 0]} maxBarSize={22} /><Bar dataKey="Gastos" fill="#f47230" radius={[4, 4, 0, 0]} maxBarSize={22} /><Bar dataKey="Ahorro" fill="#00b894" radius={[4, 4, 0, 0]} maxBarSize={22} />
             </BarChart>
           </ResponsiveContainer>
         </div>
@@ -86,9 +88,11 @@ export default function Reports() {
       <Section title="Proyección de ahorro (ahorro real + plan de aportes)">
         <div className="h-56">
           <ResponsiveContainer>
-            <LineChart data={proj}><CartesianGrid stroke="#e2e8f0" vertical={false} /><XAxis dataKey="m" tick={axis} /><YAxis tick={axis} width={55} /><Tooltip formatter={(v) => money(Number(v))} />
-              <Line type="monotone" dataKey="Ahorro" stroke="#059669" strokeWidth={2} dot={false} />
-            </LineChart>
+            <AreaChart data={proj} margin={{ left: -8, right: 4 }}>
+              <defs><linearGradient id="gAh" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#00b894" stopOpacity={0.28} /><stop offset="100%" stopColor="#00b894" stopOpacity={0} /></linearGradient></defs>
+              <CartesianGrid stroke="#e2e8f0" strokeDasharray="3 3" vertical={false} /><XAxis dataKey="m" tick={axis} axisLine={false} tickLine={false} /><YAxis tick={axis} width={44} tickFormatter={compact} axisLine={false} tickLine={false} /><Tooltip {...tip} formatter={(v) => money(Number(v))} />
+              <Area type="monotone" dataKey="Ahorro" stroke="#00b894" strokeWidth={2} fill="url(#gAh)" activeDot={{ r: 5, stroke: '#fff', strokeWidth: 2 }} />
+            </AreaChart>
           </ResponsiveContainer>
         </div>
         <p className="mt-2 text-xs text-slate-500">Es una proyección: asume que cumples el plan de aportes configurado en cada meta.</p>

@@ -52,7 +52,7 @@ function Shell() {
   const inMore = !TABS.includes(page as never) && page !== 'transactions';
 
   const tab = (id: string, label: string, icon: string, active: boolean) => (
-    <a key={id} href={`#${id}`} className={`flex flex-1 flex-col items-center gap-0.5 py-2 text-[11px] ${active ? 'text-slate-900' : 'text-slate-400'}`}><span className="text-lg leading-none">{icon}</span>{label}</a>
+    <a key={id} href={`#${id}`} className={`flex flex-1 flex-col items-center gap-0.5 py-2 text-[11px] ${active ? 'text-indigo-600' : 'text-slate-400'}`}><span className="text-lg leading-none">{icon}</span>{label}</a>
   );
 
   return (

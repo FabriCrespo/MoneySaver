@@ -2,7 +2,7 @@ import type { ReactNode, InputHTMLAttributes, SelectHTMLAttributes, ButtonHTMLAt
 import { addMonths } from '../../lib/finance';
 import { monthLabel } from '../../lib/format';
 
-export const inputCls = 'w-full rounded-md border border-slate-300 bg-white px-3 py-2.5 text-base focus:border-slate-900 focus:outline-none';
+export const inputCls = 'w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-base transition focus:border-indigo-500 focus:outline-none focus:ring-4 focus:ring-indigo-100';
 
 export function Field({ label, children, className = '' }: { label: string; children: ReactNode; className?: string }) {
   return <label className={`block text-xs text-slate-500 ${className}`}><span className="mb-1 block">{label}</span>{children}</label>;
@@ -11,9 +11,9 @@ export const Input = (p: InputHTMLAttributes<HTMLInputElement>) => <input {...p}
 export const Select = (p: SelectHTMLAttributes<HTMLSelectElement>) => <select {...p} className={`${inputCls} ${p.className ?? ''}`} />;
 
 export function Button({ variant = 'primary', className = '', ...p }: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: 'primary' | 'ghost' | 'danger' }) {
-  const v = variant === 'primary' ? 'bg-slate-900 text-white hover:bg-slate-700'
+  const v = variant === 'primary' ? 'bg-indigo-600 text-white shadow-sm hover:bg-indigo-500 active:scale-[.98]'
     : variant === 'danger' ? 'text-red-600 hover:bg-red-50' : 'text-slate-600 hover:bg-slate-100 border border-slate-200';
-  return <button {...p} className={`rounded-lg px-4 py-2.5 text-sm transition ${v} ${className}`} />;
+  return <button {...p} className={`rounded-xl px-4 py-2.5 text-sm font-medium transition ${v} ${className}`} />;
 }
 
 export function Section({ title, action, children }: { title: string; action?: ReactNode; children: ReactNode }) {
@@ -39,13 +39,13 @@ export function Stat({ label, value, sub, tone }: { label: string; value: string
 
 export function Progress({ value, tone }: { value: number; tone?: 'auto' | 'plain' }) {
   const v = Math.max(0, Math.min(100, value));
-  const color = tone === 'plain' ? 'bg-slate-800' : value > 100 ? 'bg-red-500' : value >= 80 ? 'bg-amber-500' : 'bg-emerald-600';
-  return <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-100"><div className={`h-full ${color}`} style={{ width: `${v}%` }} /></div>;
+  const color = tone === 'plain' ? 'bg-indigo-600' : value > 100 ? 'bg-red-500' : value >= 80 ? 'bg-amber-500' : 'bg-emerald-600';
+  return <div className="h-2 w-full overflow-hidden rounded-full bg-slate-100"><div className={`h-full rounded-full transition-all duration-500 ${color}`} style={{ width: `${v}%` }} /></div>;
 }
 
 export function Alert({ level, children }: { level: 'warn' | 'bad' | 'info'; children: ReactNode }) {
   const c = level === 'bad' ? 'border-red-200 bg-red-50 text-red-800' : level === 'warn' ? 'border-amber-200 bg-amber-50 text-amber-900' : 'border-slate-200 bg-slate-50 text-slate-700';
-  return <div className={`rounded-md border px-3 py-2 text-sm ${c}`}>{children}</div>;
+  return <div className={`rounded-xl border px-3.5 py-2.5 text-sm ${c}`}>{children}</div>;
 }
 
 export function Badge({ children }: { children: ReactNode }) {

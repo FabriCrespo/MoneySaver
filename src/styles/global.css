@@ -10,3 +10,9 @@
   }
   main > div > * { margin: 0 !important; }
 }
+
+/* Tarjetas con borde sutil y sombra suave; transiciones agradables. */
+.card, main section.rounded-2xl { border: 1px solid rgb(226 232 240 / .8); box-shadow: 0 1px 2px rgb(15 23 42 / .04), 0 8px 24px -12px rgb(15 23 42 / .08); }
+html { scroll-behavior: smooth; }
+body { background: radial-gradient(1200px 400px at 50% -100px, rgb(99 102 241 / .08), transparent), #f8fafc; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }

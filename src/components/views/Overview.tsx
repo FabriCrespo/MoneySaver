@@ -28,8 +28,8 @@ export default function Overview() {
 
   const base = Math.max(p.income, 1);
   const parts = [
-    { l: 'Fijos', v: p.fixed, c: 'bg-slate-800' }, { l: 'Aportes', v: p.planned, c: 'bg-emerald-600' },
-    { l: 'Variables', v: Math.max(0, p.variableBudget), c: 'bg-slate-300' },
+    { l: 'Fijos', v: p.fixed, c: 'bg-[#257de0]' }, { l: 'Aportes', v: p.planned, c: 'bg-[#00b894]' },
+    { l: 'Variables', v: Math.max(0, p.variableBudget), c: 'bg-[#f47230]' },
   ];
   const onTrack = p.gap >= 0;
 
@@ -38,7 +38,7 @@ export default function Overview() {
       {al.length > 0 && <div className="space-y-2">{al.map((a, i) => <Alert key={i} level={a.level}>{a.text}</Alert>)}</div>}
 
       {isCur && (
-        <section className="rounded-2xl bg-slate-900 p-5 text-white">
+        <section className="rounded-3xl bg-gradient-to-br from-slate-900 via-slate-800 to-indigo-900 p-6 text-white shadow-lg">
           <div className="text-xs text-slate-400">Puedes gastar hoy</div>
           <div className={`mt-1 text-4xl font-semibold tabular-nums ${p.leftToday < 0 ? 'text-red-400' : ''}`}>{money(Math.max(p.leftToday, 0))}</div>
           <div className="mt-1 text-xs text-slate-400">
@@ -47,7 +47,7 @@ export default function Overview() {
         </section>
       )}
 
-      <section className="rounded-2xl bg-white p-5">
+      <section className="card rounded-3xl bg-white p-5">
         <div className="text-xs text-slate-500">Ahorro proyectado a fin de mes</div>
         <div className={`mt-1 text-3xl font-semibold tabular-nums ${p.projectedSavings < 0 ? 'text-red-600' : ''}`}>{money(p.projectedSavings)}</div>
         <div className={`mt-1 text-sm ${onTrack ? 'text-emerald-700' : 'text-red-600'}`}>
@@ -58,7 +58,7 @@ export default function Overview() {
         <div className="mt-2 flex justify-between text-xs text-slate-500">{parts.map(x => <span key={x.l}><i className={`mr-1 inline-block h-2 w-2 rounded-full ${x.c}`} />{x.l} {money(x.v)}</span>)}</div>
       </section>
 
-      <section className="rounded-2xl bg-white px-5 py-2">
+      <section className="card rounded-3xl bg-white px-5 py-2">
         <Row l="Saldo del mes" v={money(s.balance)} sub="ingresos − gastos − aportes" tone={s.balance < 0 ? 'bad' : undefined} />
         <Row l="Ingresos recibidos" v={money(s.incomeReceived)} sub={s.salaryReceived ? undefined : `Falta registrar salario ${money(s.salary)}`} />
         <Row l="Gastos acumulados" v={money(s.expenses)} sub={`Fijos ${money(s.fixedActual)} · Variables ${money(s.variableActual)}`} />
@@ -66,7 +66,7 @@ export default function Overview() {
         {!s.salaryReceived && <button onClick={addSalary} className="my-3 w-full rounded-lg border border-slate-300 py-2.5 text-sm">Registrar salario neto {money(s.salary)}</button>}
       </section>
 
-      <section className="rounded-2xl bg-white px-5 py-2">
+      <section className="card rounded-3xl bg-white px-5 py-2">
         <Row l="Ahorrado realmente" v={money(saved)} tone="good" sub="aportes − retiros registrados" />
         <Row l="Planificado (aún no ahorrado)" v={money(planned)} />
         <Row l="Dinero en cuentas" v={money(cash)} />
