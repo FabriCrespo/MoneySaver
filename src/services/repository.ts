@@ -19,47 +19,11 @@ export type SyncState = 'idle' | 'saving' | 'saved' | 'offline';
 let listener: (s: SyncState) => void = () => {};
 export const onSync = (f: (s: SyncState) => void) => { listener = f; };
 
-export class ApiRepository implements Repository {
-  private timer: ReturnType<typeof setTimeout> | undefined;
-  private latest: AppData | null = null;
-
-  async load() {
-    try {
-      const r = await fetch('/api/db', { cache: 'no-store' });
-      if (r.ok) {
-        const remote = (await r.json()) as AppData | null;
-        if (remote) { writeLocal(remote); return remote; }
-        // El servidor aún no tiene archivo: si hay datos locales previos, se migran.
-        const local = readLocal();
-        if (local) { await this.flush(local); return local; }
-        return null;
-      }
-    } catch { /* sin servidor */ }
-    listener('offline');
-    return readLocal();
-  }
-
-  save(data: AppData): Promise<void> {
-    writeLocal(data);
-    this.latest = data;
-    listener('saving');
-    clearTimeout(this.timer);
-    this.timer = setTimeout(() => { if (this.latest) this.flush(this.latest); }, 400);
-    return Promise.resolve();
-  }
-
-  private async flush(data: AppData) {
-    try {
-      const r = await fetch('/api/db', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
-      listener(r.ok ? 'saved' : 'offline');
-    } catch { listener('offline'); }
-  }
-
-  async reset() {
-    try { localStorage.removeItem(KEY); } catch { /* noop */ }
-    this.latest = null; clearTimeout(this.timer);
-  }
+export class LocalRepository implements Repository {
+  async load() { return readLocal(); }
+  async save(data: AppData) { writeLocal(data); listener('saved'); }
+  async reset() { try { localStorage.removeItem(KEY); } catch { /* noop */ } }
 }
 
 let repo: Repository | null = null;
-export const getRepository = (): Repository => (repo ??= new ApiRepository());
+export const getRepository = (): Repository => (repo ??= new LocalRepository());

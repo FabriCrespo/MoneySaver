@@ -60,7 +60,7 @@ function Shell() {
       <header className="sticky top-0 z-30 flex items-center justify-between gap-2 border-b border-slate-200 bg-white/90 px-4 pb-3 pt-[calc(0.75rem+env(safe-area-inset-top))] backdrop-blur">
         <div>
           <h1 className="text-lg font-semibold tracking-tight">{title}</h1>
-          <div className="text-[10px] text-slate-400">{sync === 'saving' ? 'Guardando…' : sync === 'saved' ? '✓ Guardado en db.json' : sync === 'offline' ? '⚠ Sin servidor: guardado solo en este teléfono' : ' '}</div>
+          <div className="text-[10px] text-slate-400">{sync === 'saving' ? 'Guardando…' : sync === 'saved' ? '✓ Guardado en este dispositivo' : sync === 'offline' ? '⚠ No se pudo guardar' : ' '}</div>
         </div>
         {!NO_MONTH.includes(page) && <MonthPicker month={month} onChange={setMonth} />}
       </header>
