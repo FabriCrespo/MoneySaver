@@ -26,7 +26,7 @@ export default function QuickAdd({ onClose }: { onClose: () => void }) {
 
   return (
     <div className="fixed inset-0 z-50 flex items-end bg-black/40" onClick={onClose}>
-      <div className="max-h-[92vh] w-full overflow-y-auto rounded-t-2xl bg-white p-4 pb-[calc(1rem+env(safe-area-inset-bottom))]" onClick={e => e.stopPropagation()}>
+      <div className="mx-auto max-h-[92vh] w-full md:max-w-xl overflow-y-auto rounded-t-2xl bg-white p-4 pb-[calc(1rem+env(safe-area-inset-bottom))]" onClick={e => e.stopPropagation()}>
         <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-slate-200" />
         <div className="mb-3 grid grid-cols-2 rounded-lg bg-slate-100 p-1 text-sm">
           {(['expense', 'income'] as const).map(t => (

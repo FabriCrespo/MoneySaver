@@ -1,1 +1,12 @@
 @import "tailwindcss";
+
+/* Full-width responsive: en pantallas anchas las tarjetas de cada vista fluyen en columnas. */
+@media (min-width: 768px) {
+  main > div {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(22rem, 1fr));
+    gap: 1.25rem;
+    align-items: start;
+  }
+  main > div > * { margin: 0 !important; }
+}

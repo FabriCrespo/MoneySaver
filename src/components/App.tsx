@@ -56,8 +56,8 @@ function Shell() {
   );
 
   return (
-    <div className="mx-auto min-h-screen max-w-lg bg-slate-50 pb-28">
-      <header className="sticky top-0 z-30 flex items-center justify-between gap-2 border-b border-slate-200 bg-white/90 px-4 pb-3 pt-[calc(0.75rem+env(safe-area-inset-top))] backdrop-blur">
+    <div className="min-h-screen w-full bg-slate-50 pb-28">
+      <header className="sticky top-0 z-30 flex items-center justify-between gap-2 border-b border-slate-200 bg-white/90 px-4 md:px-8 lg:px-10 pb-3 pt-[calc(0.75rem+env(safe-area-inset-top))] backdrop-blur">
         <div>
           <h1 className="text-lg font-semibold tracking-tight">{title}</h1>
           <div className="text-[10px] text-slate-400">{sync === 'saving' ? 'Guardando…' : sync === 'saved' ? '✓ Guardado en este dispositivo' : sync === 'offline' ? '⚠ No se pudo guardar' : ' '}</div>
@@ -65,12 +65,12 @@ function Shell() {
         {!NO_MONTH.includes(page) && <MonthPicker month={month} onChange={setMonth} />}
       </header>
 
-      <main className="px-4 py-5"><Page /></main>
+      <main className="px-4 py-5 md:px-8 lg:px-10"><Page /></main>
 
       <button onClick={() => setAdd(true)} aria-label="Agregar gasto"
-        className="fixed bottom-[calc(4.5rem+env(safe-area-inset-bottom))] right-[max(1rem,calc(50%-16rem+1rem))] z-40 flex h-14 w-14 items-center justify-center rounded-full bg-slate-900 text-3xl text-white shadow-lg active:scale-95">+</button>
+        className="fixed bottom-[calc(4.5rem+env(safe-area-inset-bottom))] right-4 md:right-8 z-40 flex h-14 w-14 items-center justify-center rounded-full bg-slate-900 text-3xl text-white shadow-lg active:scale-95">+</button>
 
-      <nav className="fixed inset-x-0 bottom-0 z-40 mx-auto flex max-w-lg border-t border-slate-200 bg-white pb-[env(safe-area-inset-bottom)]">
+      <nav className="fixed inset-x-0 bottom-0 z-40 flex border-t border-slate-200 bg-white pb-[env(safe-area-inset-bottom)]">
         {tab('overview', 'Inicio', '◉', page === 'overview')}
         {tab('daily', 'Diario', '▤', page === 'daily')}
         {tab('transactions', 'Movs', '⇅', page === 'transactions')}
