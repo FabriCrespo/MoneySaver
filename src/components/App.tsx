@@ -68,7 +68,7 @@ function Shell() {
       <main className="px-4 py-5 md:px-8 lg:px-10"><Page /></main>
 
       <button onClick={() => setAdd(true)} aria-label="Agregar gasto"
-        className="fixed bottom-[calc(4.5rem+env(safe-area-inset-bottom))] right-4 md:right-8 z-40 flex h-14 w-14 items-center justify-center rounded-full bg-slate-900 text-3xl text-white shadow-lg active:scale-95">+</button>
+        className="fixed bottom-[calc(4.5rem+env(safe-area-inset-bottom))] right-4 md:right-8 z-40 flex h-14 w-14 items-center justify-center rounded-full bg-indigo-600 text-3xl text-white shadow-xl shadow-indigo-600/30 transition hover:bg-indigo-500 active:scale-95">+</button>
 
       <nav className="fixed inset-x-0 bottom-0 z-40 flex border-t border-slate-200 bg-white pb-[env(safe-area-inset-bottom)]">
         {tab('overview', 'Inicio', '◉', page === 'overview')}
